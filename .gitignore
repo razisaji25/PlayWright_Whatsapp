@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+
+state/storage_state.json
+downloads/*
+screenshots/*
+!downloads/.gitkeep
+!screenshots/.gitkeep
+
+.env
