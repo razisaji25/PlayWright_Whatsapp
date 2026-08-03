@@ -12,20 +12,15 @@ def launch_context():
     config.SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=config.HEADLESS)
-
-        storage_state = (
-            str(config.STORAGE_STATE_PATH)
-            if config.STORAGE_STATE_PATH.exists()
-            else None
-        )
-        context = browser.new_context(
-            storage_state=storage_state,
+        # WhatsApp Web's session relies on IndexedDB (not just cookies/localStorage),
+        # so a persistent profile dir is required to stay logged in across runs.
+        context = p.chromium.launch_persistent_context(
+            str(config.BROWSER_PROFILE_DIR),
+            headless=config.HEADLESS,
             accept_downloads=True,
         )
 
         try:
             yield context
         finally:
-            context.storage_state(path=str(config.STORAGE_STATE_PATH))
-            browser.close()
+            context.close()
